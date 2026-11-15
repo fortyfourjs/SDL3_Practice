@@ -6,10 +6,10 @@ void Board::init(int windowWidth, int windowHeight) {
 	m_windowWidth = windowWidth;
 	m_windowHeight = windowHeight;
 
-    m_groundY = (float)m_windowHeight - m_groundMargin - CHARACTER_SIZE;
-    m_playerY = m_groundY;
+    m_groundY = (float)m_windowHeight - m_groundMargin;
+    m_playerY = m_groundY - HEAVY_SIZE;
 
-	m_playerX = ((float)m_windowWidth - CHARACTER_SIZE) / 2.0f;
+	m_playerX = ((float)m_windowWidth - HEAVY_SIZE) / 2.0f;
     m_jumpsCount = 0;
 
     //populate platforms
@@ -44,17 +44,32 @@ void Board::init(int windowWidth, int windowHeight) {
 }
 
 void Board::update(float deltaTime, InputManager& input){
+       if(input.isShiftPressed()){
+        if(m_massMode == MassMode::HEAVY){
+            m_massMode = MassMode::LIGHT;
+            m_playerY += (HEAVY_SIZE - LIGHT_SIZE);
+        }else{
+            m_massMode = MassMode::HEAVY;
+            m_playerY -= (HEAVY_SIZE - LIGHT_SIZE);
+        }
+        input.consumeShift();
+    }
+
+    int currentSize = (m_massMode == MassMode::LIGHT) ? LIGHT_SIZE : HEAVY_SIZE;
+    float currentGravity = (m_massMode == MassMode::LIGHT) ? LIGHT_GRAVITY : HEAVY_GRAVITY;
+    float currentJump = (m_massMode == MassMode::LIGHT) ? LIGHT_JUMP : HEAVY_JUMP;
+
     for(auto& platform : m_platforms){ //updpate platform positions
         updatePlatform(&platform, deltaTime);
     }
     
     if((input.moveUp && m_isGrounded) || (input.isJumpPressed() && m_jumpsCount < MAX_JUMPS)){ //jump input and gravity
-        m_playerVelocityY = m_jumpStrength;
+        m_playerVelocityY = currentJump;
         m_jumpsCount++;
         m_isGrounded = false;
         input.consumeJump();
     }
-    m_playerVelocityY += m_gravity * deltaTime;
+    m_playerVelocityY += currentGravity * deltaTime;
     m_playerY += m_playerVelocityY * deltaTime;
 
     if(input.moveLeft == true){
@@ -70,20 +85,20 @@ void Board::update(float deltaTime, InputManager& input){
 
     if(m_playerX < 0.0f){ //horizontal border
         m_playerX = 0.0f;
-    }else if(m_playerX + CHARACTER_SIZE > (float)m_windowWidth){
-        m_playerX = (float)m_windowWidth - CHARACTER_SIZE;
+    }else if(m_playerX + currentSize > (float)m_windowWidth){
+        m_playerX = (float)m_windowWidth - currentSize;
     }
     m_isGrounded = false;
 
     //platform collision
-    SDL_FRect playerRect = { m_playerX, m_playerY, (float)CHARACTER_SIZE, (float)CHARACTER_SIZE};
+    SDL_FRect playerRect = { m_playerX, m_playerY, (float)currentSize, (float)currentSize};
     for(const auto& platform : m_platforms){
         if(SDL_HasRectIntersectionFloat(&playerRect, &platform.rect)){
             //landing on top
             if(m_playerVelocityY >= 0.0f){
-                float prevFeetY = (m_playerY + CHARACTER_SIZE) - (m_playerVelocityY * deltaTime);
+                float prevFeetY = (m_playerY + currentSize) - (m_playerVelocityY * deltaTime);
                 if(prevFeetY <= platform.rect.y + COLLISION_TOLERANCE){
-                    m_playerY = platform.rect.y - CHARACTER_SIZE;
+                    m_playerY = platform.rect.y - currentSize;
                     m_playerVelocityY = 0.0f;
                     m_isGrounded = true;
                     m_jumpsCount = 0;
@@ -103,8 +118,9 @@ void Board::update(float deltaTime, InputManager& input){
         }
     }
 
-    if(m_playerY >= m_groundY){ //ground collision
-        m_playerY = m_groundY;
+    float currentGroundY = m_groundY - currentSize;
+    if(m_playerY >= currentGroundY){ //ground collision
+        m_playerY = currentGroundY;
         m_playerVelocityY = 0.0f;
         m_isGrounded = true;
         m_jumpsCount = 0;
@@ -117,9 +133,10 @@ void Board::update(float deltaTime, InputManager& input){
 
 }
 
-void Board::render(SDL_Renderer* renderer, SDL_Texture* characterTexture){
+void Board::render(SDL_Renderer* renderer, SDL_Texture* characterTexture){  
+    int currentSize = (m_massMode == MassMode::LIGHT) ? LIGHT_SIZE : HEAVY_SIZE;
     //dreptunghi
-    SDL_FRect playerRect = { m_playerX, m_playerY, (float)CHARACTER_SIZE, (float)CHARACTER_SIZE};
+    SDL_FRect playerRect = { m_playerX, m_playerY, (float)currentSize, (float)currentSize};
     //if sprite doesnt load, draw rectangle.
     if(characterTexture == nullptr){
         SDL_SetRenderDrawColor(renderer, 255, 0, 255, 255);
@@ -135,9 +152,9 @@ void Board::render(SDL_Renderer* renderer, SDL_Texture* characterTexture){
             m_flipMode
         );
     }
-    float groundLineY = m_groundY + CHARACTER_SIZE;
+
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-    SDL_RenderLine(renderer, 0.0f, groundLineY, (float)m_windowWidth, groundLineY);
+    SDL_RenderLine(renderer, 0.0f, m_groundY, (float)m_windowWidth, m_groundY);
 
     renderPlatform(renderer);
 

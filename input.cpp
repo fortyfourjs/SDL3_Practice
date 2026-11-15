@@ -27,6 +27,9 @@ void InputManager::handleInput(const SDL_Event *event){
                 case SDLK_RIGHT:
                     moveRight = true;
                     break;
+                case SDLK_LSHIFT:
+                    m_shiftPressed = true;
+                    break;
             }
         }
     }
@@ -106,4 +109,7 @@ bool InputManager::isJumpPressed() const{
 }
 bool InputManager::isGamepadConnected() const{
     return gamepad != nullptr;
+}
+bool InputManager::isShiftPressed() const { 
+    return m_shiftPressed; 
 }

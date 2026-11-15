@@ -10,6 +10,7 @@ class InputManager{
         enum class InputMode{KEYBOARD_MOUSE, GAMEPAD};
         void handleInput(const SDL_Event *event);
         void consumeJump() { m_jumpPressed = false; }
+        void consumeShift() { m_shiftPressed = false; }
 
         bool moveUp = false;
         bool moveDown = false;
@@ -17,10 +18,12 @@ class InputManager{
         bool moveLeft = false;
         bool isGamepadConnected() const;
         bool isJumpPressed() const;
+        bool isShiftPressed() const;
     
     private:
         SDL_Gamepad *gamepad = nullptr;
         InputMode currentMode = InputMode::KEYBOARD_MOUSE;
         bool m_jumpPressed = false;
+        bool m_shiftPressed = false;
 };
 

@@ -23,10 +23,18 @@ class Board{
         SDL_FlipMode m_flipMode { SDL_FLIP_NONE };
         
     public:
-        static constexpr int CHARACTER_SIZE = 90;
         static constexpr int MAX_JUMPS = 2;
         static constexpr float MOVE_SPEED = 200.0f;
         static constexpr float COLLISION_TOLERANCE = 15.0f;
+
+        static constexpr int HEAVY_SIZE = 128;
+        static constexpr int LIGHT_SIZE = 64;
+
+        static constexpr float HEAVY_GRAVITY = 1200.0f;
+        static constexpr float LIGHT_GRAVITY = 450.0f;
+
+        static constexpr float HEAVY_JUMP = -500.0f;
+        static constexpr float LIGHT_JUMP = -350.0f;
 
         /*player state*/
         float m_playerX{0.0f};
@@ -53,6 +61,10 @@ class Board{
             float speed;
             float dirX, dirY;
         } MovingPlatform;
+
+        enum class MassMode { LIGHT, HEAVY };
+        MassMode m_massMode = MassMode::HEAVY;
+
 
         std::vector<MovingPlatform> m_platforms;
         void renderPlatform(SDL_Renderer* renderer);
