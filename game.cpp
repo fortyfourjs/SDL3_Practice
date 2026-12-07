@@ -50,5 +50,4 @@ void Game::cleanup() {
 		SDL_DestroyWindow(m_window);
 		m_window = nullptr;
 	}
-	SDL_Quit();
 }

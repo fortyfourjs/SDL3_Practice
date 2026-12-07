@@ -7,7 +7,9 @@
 class Game{
     public:
         Game() = default;
-        ~Game() = default;
+        ~Game(){
+            cleanup();
+        };
 
         bool init(const char* title, int width, int height);
         void handleEvent(const SDL_Event* event);
